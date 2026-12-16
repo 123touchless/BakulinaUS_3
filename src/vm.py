@@ -56,3 +56,51 @@ class VirtualMachine:
         raise NotImplementedError(
             f"Opcode {opcode} not implemented"
         )
+
+    def execute(self, opcode, word):
+
+        from src.instructions import (
+            decode_load_const,
+            decode_read_mem,
+            decode_write_mem,
+            decode_rot_right,
+        )
+
+        if opcode == 9:
+            self._exec_load_const(word, decode_load_const)
+        elif opcode == 15:
+            self._exec_read_mem(word, decode_read_mem)
+        elif opcode == 5:
+            self._exec_write_mem(word, decode_write_mem)
+        elif opcode == 12:
+            self._exec_rot_right(word, decode_rot_right)
+        else:
+            self.running = False
+
+    def _exec_load_const(self, word, decoder):
+
+        reg_addr, constant = decoder(word)
+        self.set_register(reg_addr, constant)
+
+    def _exec_read_mem(self, word, decoder):
+
+        src_reg, dst_reg = decoder(word)
+        mem_addr = self.get_register(src_reg)
+        value = self.read_memory(mem_addr)
+        self.set_register(dst_reg, value)
+
+    def _exec_write_mem(self, word, decoder):
+
+        val_reg, mem_addr = decoder(word)
+        value = self.get_register(val_reg)
+        self.write_memory(mem_addr, value)
+
+    def _exec_rot_right(self, word, decoder):
+
+        val_reg, shift_reg, dst_reg = decoder(word)
+        value = self.get_register(val_reg)
+        shift = self.get_register(shift_reg) % WORD_SIZE
+        result = ((value >> shift)
+                  | (value << (WORD_SIZE - shift)))
+        result &= 0xFFFFFFFF
+        self.set_register(dst_reg, result)
