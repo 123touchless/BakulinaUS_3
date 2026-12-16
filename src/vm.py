@@ -76,6 +76,8 @@ class VirtualMachine:
             self._exec_read_mem(word)
         elif opcode == OPCODE_WRITE_MEM:
             self._exec_write_mem(word)
+        elif opcode == OPCODE_ROT_RIGHT:
+            self._exec_rot_right(word)
         else:
             self.running = False
 
@@ -99,3 +101,16 @@ class VirtualMachine:
         addr = (word >> 7) & MASK_9BIT
         val = self.get_reg(reg)
         self.write_mem(addr, val)
+
+    def _exec_rot_right(self, word):
+
+        mem_addr = (word >> 4) & MASK_10BIT
+        shift_reg = (word >> 14) & MASK_3BIT
+        dst_reg = (word >> 17) & MASK_3BIT
+        value = self.read_mem(mem_addr)
+        shift = self.get_reg(shift_reg) % WORD_SIZE
+        result = (
+            (value >> shift)
+            | (value << (WORD_SIZE - shift))
+        ) & 0xFFFFFFFF
+        self.set_reg(dst_reg, result)
