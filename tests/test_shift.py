@@ -54,11 +54,10 @@ def test_shift_example2():
 
 
 def test_shift_example3():
-
     base = "examples/shift_test3"
     vm = _run_shift_test(base + ".asm", base + ".init")
-    # B[0] = rot_right(0xFF, 4) = 0x0F00000F
-    assert vm.memory[200] == 0x0F00000F
+    # B[0] = rot_right(0xFF, 4) = 0xF000000F
+    assert vm.memory[200] == 0xF000000F
 
 
 def test_dump_after_shift():

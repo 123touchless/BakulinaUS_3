@@ -30,7 +30,7 @@ def test_encode_write_mem_spec():
 
 
 def test_encode_rot_right_spec():
-    word = encode_rot_right(219, 2, 5)
+    word = encode_rot_right(216, 2, 5)
     assert word == 0x000A8D8C
     raw = struct.pack("<I", word)
     assert raw == bytes([0x8C, 0x8D, 0x0A, 0x00])
